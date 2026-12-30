@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/common/Button";
 import { Icon } from "@/components/common/Icon";
@@ -15,10 +16,17 @@ type AdminTopbarProps = {
 
 export function AdminTopbar({ session, onMenu }: AdminTopbarProps) {
   const router = useRouter();
+  const [logoutError, setLogoutError] = useState("");
 
-  function logout() {
-    logoutSession();
-    router.push(routes.home);
+  async function logout() {
+    setLogoutError("");
+    try {
+      await logoutSession();
+    } catch (error) {
+      setLogoutError(error instanceof Error ? error.message : "Could not sign out. Try again.");
+      return;
+    }
+    router.replace(routes.home);
     router.refresh();
   }
 
@@ -42,6 +50,7 @@ export function AdminTopbar({ session, onMenu }: AdminTopbarProps) {
         <Button href={routes.adminAudit} variant="ghost" size="sm">
           <span className="hidden sm:inline">Audit</span>
         </Button>
+        {logoutError ? <span role="alert" className="text-xs text-danger">{logoutError}</span> : null}
         <Button variant="outline" size="sm" onClick={logout} icon={<Icon name="logout" />}>
           Logout
         </Button>

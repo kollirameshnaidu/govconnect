@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { useSession } from "@/components/auth/AuthProvider";
+import { Alert } from "@/components/common/Alert";
 import { Button } from "@/components/common/Button";
 import { Container } from "@/components/common/Container";
 import { GovEmblem } from "@/components/common/GovEmblem";
@@ -20,15 +21,22 @@ export function PublicHeader() {
   const router = useRouter();
   const session = useSession();
   const [open, setOpen] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
   const citizen = isCitizenSession(session);
   const official = isOfficialSession(session);
   const frontDesk = isFrontDeskSession(session);
   const admin = isAdminSession(session);
 
-  function logout() {
-    logoutCitizen();
+  async function logout() {
+    setLogoutError("");
+    try {
+      await logoutCitizen();
+    } catch (error) {
+      setLogoutError(error instanceof Error ? error.message : "Could not sign out. Try again.");
+      return;
+    }
     setOpen(false);
-    router.push(routes.home);
+    router.replace(routes.home);
     router.refresh();
   }
 
@@ -116,6 +124,12 @@ export function PublicHeader() {
           <Icon name={open ? "close" : "menu"} />
         </button>
       </Container>
+
+      {logoutError ? (
+        <Container className="pb-2">
+          <Alert tone="danger">{logoutError}</Alert>
+        </Container>
+      ) : null}
 
       <nav className="bg-navy-800 text-white" aria-label="Primary">
         <Container className="hidden h-12 items-center gap-1 md:flex">

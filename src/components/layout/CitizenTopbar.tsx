@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/common/Button";
 import { Icon } from "@/components/common/Icon";
@@ -15,10 +16,17 @@ type CitizenTopbarProps = {
 
 export function CitizenTopbar({ session, onMenu }: CitizenTopbarProps) {
   const router = useRouter();
+  const [logoutError, setLogoutError] = useState("");
 
-  function logout() {
-    logoutCitizen();
-    router.push(routes.home);
+  async function logout() {
+    setLogoutError("");
+    try {
+      await logoutCitizen();
+    } catch (error) {
+      setLogoutError(error instanceof Error ? error.message : "Could not sign out. Try again.");
+      return;
+    }
+    router.replace(routes.home);
     router.refresh();
   }
 
@@ -40,6 +48,7 @@ export function CitizenTopbar({ session, onMenu }: CitizenTopbarProps) {
         <Button href={routes.citizenNotifications} variant="ghost" size="sm" icon={<Icon name="bell" />}>
           <span className="hidden sm:inline">Alerts</span>
         </Button>
+        {logoutError ? <span role="alert" className="text-xs text-danger">{logoutError}</span> : null}
         <Button variant="outline" size="sm" onClick={logout} icon={<Icon name="logout" />}>
           Logout
         </Button>
