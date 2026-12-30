@@ -6,7 +6,7 @@ export async function loginWithPassword(role: UserRole, email: string, password:
   const data = await apiRequest<{ session: AppSession }>(api.login, {
     method: "POST",
     body: JSON.stringify({ role, email, password }),
-  });
+  }, 30000);
   return data.session;
 }
 
