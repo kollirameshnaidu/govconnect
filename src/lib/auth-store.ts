@@ -58,12 +58,11 @@ export function setAdminSession(session: AdminSession) {
   writeBrowserSession(session);
 }
 
-export function logoutCitizen() {
-  void apiRequest(api.logout, { method: "POST" }).catch(() => undefined);
+export async function logoutCitizen() {
+  await apiRequest(api.logout, { method: "POST" });
   clearBrowserSession();
 }
 
-export function logoutSession() {
-  void apiRequest(api.logout, { method: "POST" }).catch(() => undefined);
-  clearBrowserSession();
+export async function logoutSession() {
+  await logoutCitizen();
 }
